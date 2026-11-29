@@ -463,6 +463,24 @@
       grid-column: span 6;
     }
 
+    .media-featured {
+      grid-column: span 12;
+    }
+
+    .media-featured .video-fallback {
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .video-caption {
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
     .media-links {
       grid-column: span 6;
       padding: clamp(1.1rem, 2vw, 1.55rem);
@@ -944,6 +962,23 @@
       </div>
 
       <div class="media-grid">
+        <article class="media-card media-video media-featured reveal">
+          <div class="video-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/videoseries?list=PLQAQg0Q4cbzQ"
+              title="ECWO 2026: Landesblasorchester Baden-Württemberg"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div class="video-fallback">
+            <p class="video-caption">ECWO 2026: Landesblasorchester</p>
+            <a href="https://www.youtube.com/playlist?list=PLQAQg0Q4cbzQ" target="_blank" rel="noreferrer">Open playlist on YouTube</a>
+          </div>
+        </article>
+
         <aside class="media-card media-recordings reveal">
           <h3>Recordings</h3>
           <div class="recording-grid">
