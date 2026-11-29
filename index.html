@@ -337,6 +337,149 @@
           animation: none;
         }
       }
+
+      /* Percussion pill under the name */
+      .perc-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 999px;
+        background: #0d0e0e;
+        color: #f3f3f3;
+        font-family: "Manrope", "Segoe UI", sans-serif;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .02em;
+        box-shadow: 0 4px 14px rgba(13, 14, 14, .18);
+        transition: transform .2s ease, box-shadow .2s ease;
+      }
+      .perc-pill:hover,
+      .perc-pill:focus-visible {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(13, 14, 14, .26);
+      }
+      .perc-pill .bi-arrow-right {transition: transform .2s ease;}
+      .perc-pill:hover .bi-arrow-right,
+      .perc-pill:focus-visible .bi-arrow-right {transform: translateX(3px);}
+
+      /* Percussion teaser card */
+      .perc-teaser {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 220px;
+        margin: 24px 0 8px;
+        overflow: hidden;
+        border-radius: 22px;
+        background: #050505;
+        color: #f3f3f3;
+        isolation: isolate;
+        box-shadow: 0 10px 30px rgba(5, 5, 5, .18);
+        transition: transform .3s ease, box-shadow .3s ease;
+      }
+      .perc-teaser:hover,
+      .perc-teaser:focus-visible {
+        color: #f3f3f3;
+        transform: translateY(-3px);
+        box-shadow: 0 16px 38px rgba(5, 5, 5, .26);
+      }
+      .perc-teaser:focus-visible {
+        outline: 3px solid #1772d0;
+        outline-offset: 3px;
+      }
+      .perc-teaser-video {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 66%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 18%;
+        z-index: -1;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 32%);
+      }
+      .perc-teaser-copy {
+        display: grid;
+        gap: 8px;
+        max-width: 58%;
+        padding: 34px 0 34px 40px;
+      }
+      .perc-teaser-eyebrow {
+        font-family: "Manrope", "Segoe UI", sans-serif;
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: #ff5fc8;
+      }
+      .perc-teaser-title {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(1.7rem, 3.2vw, 2.15rem);
+        font-weight: 600;
+        line-height: 1.05;
+        color: #fff;
+      }
+      .perc-teaser-text {
+        margin: 0;
+        font-family: "Manrope", "Segoe UI", sans-serif;
+        font-size: .92rem;
+        line-height: 1.55;
+        color: rgba(243, 243, 243, .74);
+      }
+      .perc-teaser-btn {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: #f3f3f3;
+        color: #050505;
+        font-family: "Manrope", "Segoe UI", sans-serif;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        transition: background-color .2s ease;
+      }
+      .perc-teaser-btn i {transition: transform .2s ease;}
+      .perc-teaser:hover .perc-teaser-btn,
+      .perc-teaser:focus-visible .perc-teaser-btn {background: #fff;}
+      .perc-teaser:hover .perc-teaser-btn i,
+      .perc-teaser:focus-visible .perc-teaser-btn i {transform: translateX(4px);}
+
+      @media (max-width: 575.98px) {
+        .perc-teaser {
+          flex-direction: column;
+          align-items: stretch;
+          min-height: 0;
+        }
+        .perc-teaser-video {
+          position: static;
+          width: 100%;
+          height: auto;
+          aspect-ratio: 16 / 9;
+          object-position: 62% 20%;
+          -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+        }
+        .perc-teaser-copy {
+          max-width: none;
+          padding: 2px 24px 26px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .perc-teaser,
+        .perc-pill {
+          transition: none;
+        }
+      }
     </style>
   </head>
 
@@ -395,11 +538,13 @@
           <div class="col-md-8 order-2 order-md-1">
             <p class="name profile-name text-center">Nicolai Hermann</p>
 
-            <div class="text-center mb-2">
-              <a class="d-inline-flex align-items-center btn btn-primary btn-sm px-3 rounded-pill" href="percussion.html" type="button">
-                Percussionist <i class="bi bi-arrow-right ms-1 pl-2"></i>
+            <!-- <div class="text-center mb-2">
+              <a class="perc-pill" href="percussion.html">
+                <i class="fa-solid fa-drum" aria-hidden="true"></i>
+                Also a percussionist
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
               </a>
-            </div>
+            </div> -->
 
             <p style="text-align: justify">
               I'm a Computer Science PhD student at the <a href="https://www.thinkingshapeslab.org/" target="_blank">Thinking Shapes Lab</a> of the <a href="https://www.usi.ch/en" target="_blank">University of Lugano</a> (USI), working on scene representations and generation, under the mentorship of <a href="https://francisengelmann.github.io/" target="_blank">Prof. Francis Engelmann</a>.
@@ -443,6 +588,30 @@
             <li><strong>Sep 2024</strong>: I defended my Master's thesis and I have received the 🎓 <strong>MSc</strong> in Artificial Intelligence from <a href="https://www.usi.ch/en">USI Lugano</a>!</li>
             <li><strong>Sep 2023</strong>: I joined <a href="https://ethz.ch/en.html">ETH Zürich</a> for an exchange semester!</li>
           </ul>
+        </section>
+
+        <section class="py-2">
+          <a class="perc-teaser" href="percussion.html">
+            <video
+              class="perc-teaser-video"
+              id="perc-teaser-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="images/percussion_teaser.jpg"
+              aria-hidden="true"
+            >
+              <source src="data/HERMANN_NICOLAI-PERCUSSION.mp4" type="video/mp4">
+            </video>
+            <div class="perc-teaser-copy">
+              <span class="perc-teaser-eyebrow">Beyond research</span>
+              <p class="perc-teaser-title">Percussionist &amp; Drummer</p>
+              <p class="perc-teaser-text">Upcoming concerts, recordings, and videos.</p>
+              <span class="perc-teaser-btn">Percussion page <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </div>
+          </a>
         </section>
 
         <section class="py-4">
@@ -784,6 +953,14 @@
       puzzle_stop();
       mc_stop();
       generateQRCode();
+
+      (() => {
+        const teaserVideo = document.getElementById('perc-teaser-video');
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          teaserVideo.removeAttribute('autoplay');
+          teaserVideo.pause();
+        }
+      })();
 
       (() => {
         const portrait = document.getElementById('profile-portrait');
