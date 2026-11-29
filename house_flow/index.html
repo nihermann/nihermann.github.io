@@ -103,12 +103,6 @@ h3 { font-size: 19px; font-weight: 650; font-variation-settings: "wdth" 106; }
 .note { font-size: 14px; color: var(--muted); }
 .stack { display: grid; gap: 16px; }
 
-/* ---------- teaser ---------- */
-.teaser { padding-block: 32px 0; }
-.teaser figure { margin: 0; display: grid; gap: 12px; }
-.teaser img { display: block; width: 100%; height: auto; }
-.teaser figcaption { font-size: 15.5px; color: var(--ink-2); max-width: 88ch; }
-.teaser figcaption b { color: var(--ink); }
 /* ---------- video ---------- */
 #video { scroll-margin-top: 12px; }
 .film { margin: 0; display: grid; gap: 12px; }
@@ -391,16 +385,6 @@ footer .wrap { border-top: 1px solid var(--rule); padding-top: 18px; display: gr
 </header>
 
 <main>
-  <!-- ======================= teaser ======================= -->
-  <section class="teaser" aria-label="Teaser">
-    <div class="wrap">
-      <figure>
-        <img src="assets/img/teaser.webp" width="2141" height="953" alt="Three HouseScan-100K test buildings. Top: colour-coded input scans. Bottom: the 3D layout graphs HouseFlow predicts, with walls, doors, windows and stairs, including a spiral and an L-shaped staircase in close-ups.">
-        <figcaption><b>HouseFlow reconstructs building interiors as 3D layout graphs.</b> Top: input scans of HouseScan-100K test buildings. Bottom: our graphs (<span class="cdot" style="background: var(--wall)"></span>walls, <span class="cdot" style="background: var(--door)"></span>doors, <span class="cdot" style="background: var(--window)"></span>windows, <span class="cdot" style="background: var(--stair)"></span>stairs) with several storeys, stairs, sloped ceilings and non-Manhattan walls. A conditional flow model generates two modalities jointly: continuous corner positions, and discrete connectivity and classes.</figcaption>
-      </figure>
-    </div>
-  </section>
-
   <!-- ======================= video ======================= -->
   <section id="video" aria-labelledby="video-h">
     <div class="wrap">
