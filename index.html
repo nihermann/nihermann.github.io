@@ -651,6 +651,34 @@
         </section>
 
         <section>
+          <article class="row project-item" onmouseout="houseflow_stop()" onmouseover="houseflow_start()">
+            <div class="col-md-3 text-center project-media">
+              <div class="one">
+                <div class="two" id="houseflow_image">
+                  <img src="images/houseflow_graph.png" class="project-thumb" alt="3D layout graph predicted by HouseFlow">
+                </div>
+                <img src="images/houseflow_scan.png" class="project-thumb" alt="Input scan of a test building">
+              </div>
+            </div>
+            <div class="col-md-9 project-content">
+              <a target="_blank" href="house_flow/index.html">
+                <span class="papertitle">HouseFlow: Reconstructing Building Interior Layouts as 3D Graphs with Multimodal Flow Matching</span>
+              </a>
+              <br>
+              <strong>Nicolai Hermann</strong>,
+              <a target="_blank" href="https://www.linkedin.com/in/leenonqui/">Onorato L. Johnson</a>,
+              <a target="_blank" href="https://francisengelmann.github.io/">Francis Engelmann</a>
+              <br>
+              <em>Preprint</em>
+              <br>
+              <a target="_blank" class="mr-2" href="house_flow/index.html"><i class="fa fa-cube"></i> Project Page</a>
+              <a target="_blank" class="mr-2" href="house_flow/index.html#video"><i class="fa fa-video"></i> Video</a>
+              <p class="mt-2 mb-0 project-description">
+                HouseFlow reconstructs the interior layout of a building from a scan as a 3D graph, without a handcrafted vocabulary of primitives. A multimodal flow jointly predicts continuous and discrete graph attributes. A learned, scan-conditioned source distribution enables precise reconstruction. On HouseScan-100K, our new multi-storey benchmark, it more than doubles the best baseline's score while running up to 48 times faster on large buildings.
+              </p>
+            </div>
+          </article>
+
           <article class="row project-item">
             <div class="col-md-3 text-center project-media">
               <div class="one">
@@ -893,6 +921,14 @@
         document.getElementById('puzzle_image').style.opacity = '0';
       }
 
+      function houseflow_start() {
+        document.getElementById('houseflow_image').style.opacity = '1';
+      }
+
+      function houseflow_stop() {
+        document.getElementById('houseflow_image').style.opacity = '0';
+      }
+
       function mc_start() {
         vid.currentTime = 0;
         vid.play();
@@ -982,6 +1018,7 @@
       }
 
       puzzle_stop();
+      houseflow_stop();
       mc_stop();
       generateQRCode();
 
