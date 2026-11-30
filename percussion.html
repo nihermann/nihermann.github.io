@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Nicolai Hermann | Percussion</title>
   <meta name="description" content="Official percussion page of Nicolai Hermann." />
+  <script>
+    // Entered through the homepage teaser (index.html): its card has already grown
+    // into this hero, so the text only blends in (see .from-teaser below) and the
+    // video carries on from the teaser's frame (see the script after .hero-video).
+    try {
+      const handoff = sessionStorage.getItem("percussion-handoff");
+      if (handoff) {
+        sessionStorage.removeItem("percussion-handoff");
+        document.documentElement.classList.add("from-teaser");
+        window.percussionHandoff = JSON.parse(handoff);
+      }
+    } catch (error) {
+      // Storage unavailable or unreadable: keep the normal entrance.
+    }
+  </script>
   <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🥁&lt;/text&gt;&lt;/svg&gt;">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -61,6 +76,11 @@
       object-position: 56% center;
       z-index: -3;
       filter: saturate(0.8) contrast(1.1);
+      /* Holds the homepage teaser's last frame (set by script) until the video has
+         its own frame; framed exactly like the video via object-position. */
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: 56% center;
     }
 
     .hero::before {
@@ -172,7 +192,7 @@
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: rgba(255, 255, 255, 0.7);
-      animation: floatY 1.8s ease-in-out infinite;
+      animation: fadeIn 900ms ease 400ms both, floatY 1.8s ease-in-out infinite;
     }
 
     .hero-credit {
@@ -727,6 +747,32 @@
       transform: translateY(0);
     }
 
+    .hero-top,
+    .hero > .hero-credit {
+      animation: fadeIn 900ms ease 200ms both;
+    }
+
+    /* Arriving from the homepage teaser: all hero text blends in together,
+       without movement, as the video fades up from black. */
+    .from-teaser .hero-copy,
+    .from-teaser .hero-top,
+    .from-teaser .hero > .hero-credit {
+      animation: fadeIn 1000ms ease-in-out 100ms both;
+    }
+
+    .from-teaser .scroll-cue {
+      animation: fadeIn 1000ms ease-in-out 100ms both, floatY 1.8s ease-in-out infinite;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
     @keyframes fadeUp {
       from {
         opacity: 0;
@@ -767,6 +813,7 @@
     @media (max-width: 680px) {
       .hero-video {
         object-position: 61% center;
+        background-position: 61% center;
       }
 
       .hero-copy {
@@ -816,6 +863,25 @@
     <video class="hero-video" autoplay muted loop playsinline>
       <source src="data/HERMANN_NICOLAI-PERCUSSION.mp4" type="video/mp4" />
     </video>
+    <script>
+      // Coming from the homepage teaser: carry on from the exact point of the clip it
+      // stopped at, instead of starting over. Its last frame is shown behind the video
+      // until this video has a frame of its own, so the switch shows no black flash.
+      (() => {
+        const handoff = window.percussionHandoff;
+        if (!handoff || typeof handoff.time !== "number") return;
+        const video = document.querySelector(".hero-video");
+        if (handoff.frame) video.style.backgroundImage = `url("${handoff.frame}")`;
+        video.removeAttribute("autoplay");
+        video.currentTime = handoff.time;
+        const resume = () => {
+          if (Math.abs(video.currentTime - handoff.time) > 0.05) video.currentTime = handoff.time;
+          video.play().catch(() => {});
+        };
+        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) resume();
+        else video.addEventListener("loadedmetadata", resume, { once: true });
+      })();
+    </script>
 
     <div class="hero-top" aria-hidden="true">
       <span class="hero-mark">NH</span>

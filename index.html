@@ -15,7 +15,8 @@
     <link rel="stylesheet" href="https://cdn.rawgit.com/jpswalsh/academicons/master/css/academicons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Same stylesheet URL as percussion.html, so it is already cached when the teaser hands over. -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-1168479-8"></script>
     <link rel="stylesheet" type="text/css" href="stylesheet.css">
 
@@ -389,6 +390,21 @@
         outline: 3px solid #1772d0;
         outline-offset: 3px;
       }
+      .perc-teaser.is-expanding {
+        position: fixed;
+        z-index: 1000;
+        margin: 0;
+        transform: none;
+        transition: none;
+        outline: none;
+      }
+      /* Strength of the card's soft video edge (1 = card look, 0 = no fade).
+         Registered so the expand transition can animate it smoothly. */
+      @property --perc-mask {
+        syntax: "<number>";
+        inherits: false;
+        initial-value: 1;
+      }
       .perc-teaser-video {
         position: absolute;
         top: 0;
@@ -398,8 +414,22 @@
         object-fit: cover;
         object-position: 50% 18%;
         z-index: -1;
-        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%);
-        mask-image: linear-gradient(to right, transparent 0%, #000 32%);
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 calc(32% * var(--perc-mask, 1)));
+        mask-image: linear-gradient(to right, transparent 0%, #000 calc(32% * var(--perc-mask, 1)));
+      }
+      /* Same overlays as the hero on percussion.html (.hero::before / ::after);
+         faded in while the card expands so it ends up looking like that hero. */
+      .perc-teaser-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        opacity: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(to bottom, rgba(0, 0, 0, 0), #050505) left bottom / 100% 190px no-repeat,
+          linear-gradient(100deg, rgba(0, 0, 0, 0.8) 18%, rgba(0, 0, 0, 0.28) 60%),
+          radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.14), transparent 48%),
+          linear-gradient(to top, rgba(0, 0, 0, 0.86) 8%, rgba(0, 0, 0, 0.14) 45%, rgba(0, 0, 0, 0.35) 100%);
       }
       .perc-teaser-copy {
         display: grid;
@@ -465,8 +495,8 @@
           height: auto;
           aspect-ratio: 16 / 9;
           object-position: 62% 20%;
-          -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+          -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30% * var(--perc-mask, 1)), transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 30% * var(--perc-mask, 1)), transparent 100%);
         }
         .perc-teaser-copy {
           max-width: none;
@@ -605,6 +635,7 @@
             >
               <source src="data/HERMANN_NICOLAI-PERCUSSION.mp4" type="video/mp4">
             </video>
+            <span class="perc-teaser-scrim" aria-hidden="true"></span>
             <div class="perc-teaser-copy">
               <span class="perc-teaser-eyebrow">Beyond research</span>
               <p class="perc-teaser-title">Percussionist &amp; Drummer</p>
@@ -956,10 +987,153 @@
 
       (() => {
         const teaserVideo = document.getElementById('perc-teaser-video');
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const teaser = teaserVideo.closest('.perc-teaser');
+        const teaserCopy = teaser.querySelector('.perc-teaser-copy');
+        const teaserScrim = teaser.querySelector('.perc-teaser-scrim');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const EXPAND_MS = 900;
+        const EXPAND_EASING = 'cubic-bezier(.76, 0, .24, 1)';
+        // Must match .hero-video on percussion.html (its object-position changes at 680px).
+        const HERO_VIDEO_FILTER = 'saturate(0.8) contrast(1.1)';
+        const heroVideoPosition = () => (window.matchMedia('(max-width: 680px)').matches ? '61% 50%' : '56% 50%');
+        // Read by percussion.html to continue the clip where the teaser left off.
+        const HANDOFF_KEY = 'percussion-handoff';
+        let prefetched = false;
+        let transition = null;
+
+        if (reduceMotion.matches) {
           teaserVideo.removeAttribute('autoplay');
           teaserVideo.pause();
         }
+
+        // Warm the HTTP cache with the percussion page as soon as the visitor shows intent.
+        function prefetchTarget() {
+          if (prefetched) return;
+          prefetched = true;
+          fetch(teaser.href, {credentials: 'same-origin'}).catch(() => {});
+        }
+        teaser.addEventListener('pointerenter', prefetchTarget);
+        teaser.addEventListener('focus', prefetchTarget);
+        teaser.addEventListener('touchstart', prefetchTarget, {passive: true});
+
+        // Where the clip is right now, plus the frame on screen. The percussion page
+        // shows that frame until its own video is ready at the same point.
+        function captureHandoff() {
+          const handoff = {time: teaserVideo.currentTime, frame: null};
+          try {
+            if (teaserVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+              const canvas = document.createElement('canvas');
+              canvas.width = teaserVideo.videoWidth;
+              canvas.height = teaserVideo.videoHeight;
+              canvas.getContext('2d').drawImage(teaserVideo, 0, 0);
+              handoff.frame = canvas.toDataURL('image/jpeg', 0.85);
+            }
+          } catch (error) {
+            // No frame: the page still continues at the same time, just without the stand-in.
+          }
+          return handoff;
+        }
+
+        function goToPercussionPage(state) {
+          if (state !== transition || state.navigating) return;
+          state.navigating = true;
+          // Hold this frame, so the last image here is the first image there.
+          teaserVideo.pause();
+          const handoff = captureHandoff();
+          try {
+            sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(handoff));
+          } catch (error) {
+            try {
+              sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({time: handoff.time}));
+            } catch (secondError) {
+              // Storage unavailable: the page just plays its normal entrance.
+            }
+          }
+          window.location.href = teaser.href;
+        }
+
+        function resetTeaser() {
+          if (!transition) return;
+          transition.placeholder.remove();
+          transition = null;
+          teaser.getAnimations({subtree: true}).forEach((animation) => animation.cancel());
+          teaser.classList.remove('is-expanding');
+          [teaser, teaserVideo, teaserCopy].forEach((element) => element.removeAttribute('style'));
+          teaserVideo.play().catch(() => {});
+        }
+
+        // The card grows into the hero of the percussion page: the video slides from
+        // its card framing into the hero's framing and the hero's overlays fade in.
+        // Once it fills the screen it looks exactly like that hero, so the page
+        // switches right away and its video carries on from the same frame.
+        function expandIntoPercussionPage() {
+          const cardRect = teaser.getBoundingClientRect();
+          const videoRect = teaserVideo.getBoundingClientRect();
+          const cardStyles = window.getComputedStyle(teaser);
+          const videoStyles = window.getComputedStyle(teaserVideo);
+
+          const placeholder = document.createElement('div');
+          placeholder.style.height = `${cardRect.height}px`;
+          placeholder.style.margin = cardStyles.margin;
+          teaser.before(placeholder);
+
+          const state = {placeholder, navigating: false};
+          transition = state;
+
+          teaser.classList.add('is-expanding');
+          Object.assign(teaser.style, {
+            top: `${cardRect.top}px`,
+            left: `${cardRect.left}px`,
+            width: `${cardRect.width}px`,
+            height: `${cardRect.height}px`,
+          });
+
+          const videoStart = {
+            left: `${videoRect.left - cardRect.left}px`,
+            top: `${videoRect.top - cardRect.top}px`,
+            width: `${videoRect.width}px`,
+            height: `${videoRect.height}px`,
+          };
+          // On phones the video sits above the text in the flow; keep the text in place.
+          if (videoStyles.position === 'static') teaserCopy.style.marginTop = `${videoRect.height}px`;
+          Object.assign(teaserVideo.style, {position: 'absolute', right: 'auto', ...videoStart});
+
+          const timing = {duration: EXPAND_MS, easing: EXPAND_EASING, fill: 'forwards'};
+
+          const grow = teaser.animate([
+            {top: `${cardRect.top}px`, left: `${cardRect.left}px`, width: `${cardRect.width}px`, height: `${cardRect.height}px`, borderRadius: '22px'},
+            {top: '0px', left: '0px', width: `${document.documentElement.clientWidth}px`, height: `${window.innerHeight}px`, borderRadius: '0px'},
+          ], timing);
+
+          teaserVideo.animate([
+            {...videoStart, objectPosition: videoStyles.objectPosition, filter: 'none', '--perc-mask': 1},
+            {left: '0px', top: '0px', width: '100%', height: '100%', objectPosition: heroVideoPosition(), filter: HERO_VIDEO_FILTER, '--perc-mask': 0},
+          ], timing);
+
+          teaserScrim.animate([{opacity: 0}, {opacity: 1}], timing);
+
+          teaserCopy.animate([
+            {opacity: 1, transform: 'translateY(0)'},
+            {opacity: 0, transform: 'translateY(-10px)'},
+          ], {duration: 220, easing: 'ease-in', fill: 'forwards'});
+
+          grow.finished.then(() => goToPercussionPage(state), () => {});
+        }
+
+        teaser.addEventListener('click', (event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (reduceMotion.matches || typeof teaser.animate !== 'function') return;
+          event.preventDefault();
+          if (transition) return;
+          prefetchTarget();
+          expandIntoPercussionPage();
+        });
+
+        // Coming back via the back button restores this page from cache, still
+        // covered by the expanded card; put the card back in place.
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) resetTeaser();
+        });
       })();
 
       (() => {
