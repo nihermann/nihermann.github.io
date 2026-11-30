@@ -1054,9 +1054,12 @@
 
         function resetTeaser() {
           if (!transition) return;
-          transition.placeholder.remove();
+          const state = transition;
           transition = null;
-          teaser.getAnimations({subtree: true}).forEach((animation) => animation.cancel());
+          state.placeholder.remove();
+          // Cancel each animation explicitly; getAnimations({subtree: true}) is not
+          // supported everywhere, which left the video blown up after going back.
+          state.animations.forEach((animation) => animation.cancel());
           teaser.classList.remove('is-expanding');
           [teaser, teaserVideo, teaserCopy].forEach((element) => element.removeAttribute('style'));
           teaserVideo.play().catch(() => {});
@@ -1077,7 +1080,7 @@
           placeholder.style.margin = cardStyles.margin;
           teaser.before(placeholder);
 
-          const state = {placeholder, navigating: false};
+          const state = {placeholder, animations: [], navigating: false};
           transition = state;
 
           teaser.classList.add('is-expanding');
@@ -1105,17 +1108,19 @@
             {top: '0px', left: '0px', width: `${document.documentElement.clientWidth}px`, height: `${window.innerHeight}px`, borderRadius: '0px'},
           ], timing);
 
-          teaserVideo.animate([
+          const moveVideo = teaserVideo.animate([
             {...videoStart, objectPosition: videoStyles.objectPosition, filter: 'none', '--perc-mask': 1},
             {left: '0px', top: '0px', width: '100%', height: '100%', objectPosition: heroVideoPosition(), filter: HERO_VIDEO_FILTER, '--perc-mask': 0},
           ], timing);
 
-          teaserScrim.animate([{opacity: 0}, {opacity: 1}], timing);
+          const showScrim = teaserScrim.animate([{opacity: 0}, {opacity: 1}], timing);
 
-          teaserCopy.animate([
+          const hideCopy = teaserCopy.animate([
             {opacity: 1, transform: 'translateY(0)'},
             {opacity: 0, transform: 'translateY(-10px)'},
           ], {duration: 220, easing: 'ease-in', fill: 'forwards'});
+
+          state.animations.push(grow, moveVideo, showScrim, hideCopy);
 
           grow.finished.then(() => goToPercussionPage(state), () => {});
         }
