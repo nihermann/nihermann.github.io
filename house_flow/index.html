@@ -838,11 +838,11 @@ footer .wrap { border-top: 1px solid var(--rule); padding-top: 18px; display: gr
       { at: 2.0, dur: 5.0, short: "Samples", col: "--magenta", title: "Draw samples",
         text: "{N} samples for {G} corners, each at the centre of its 10 cm bin, so none sits on a corner yet." },
       { at: 3.5, dur: 6.5, short: "Flow t: 0 → ½", col: "--violet", title: "Flow step 1: t = 0 → ½",
-        text: "One pass predicts each sample's corner, existence and class. Samples move halfway, and the surest are kept or dropped." },
+        text: "One pass predicts each sample's corner, existence, class and edges. Samples move halfway; the surest are kept or dropped, and edges join kept samples." },
       { at: 6.0, dur: 6.5, short: "Flow t: ½ → 1", col: "--violet", title: "Flow step 2: t = ½ → 1",
-        text: "A second pass finishes the move and decides the rest. Of several samples near one corner, one is kept." },
+        text: "A second pass finishes the move, carrying the edges along, and decides the rest. Of several samples near one corner, one is kept." },
       { at: 8.5, dur: 7.0, short: "Graph", col: "--wall", title: "The graph",
-        text: "Edges are scored between kept corners: {K} corners and {E} edges, each corner with a class." },
+        text: "Thresholded, the outputs form the graph: {K} corners and {E} edges, each corner with a class." },
     ];
     const T_END = STAGES.map((s, i) => (i + 1 < STAGES.length ? STAGES[i + 1].at : LOOP));
     const R0 = []; let RLOOP = 0;
@@ -885,6 +885,9 @@ footer .wrap { border-top: 1px solid var(--rule); padding-top: 18px; display: gr
       const rank = new Array(N); idx.forEach((i, k) => (rank[i] = k));
       const half = Math.ceil(N / 2);
       const decideAt = rank.map((k) => (k < half ? 5.0 + 0.9 * (k / half) : 7.5 + 0.9 * ((k - half) / (N - half))));
+      // edge tokens unmask in the same passes, just after both of their corners are decided
+      const er = rng(23);
+      const edgeAt = d.edges.map(([i, j]) => Math.max(decideAt[i], decideAt[j]) + 0.06 + 0.22 * er());
       const near = d.ref.map((q) => { let best = 0, bd = Infinity; d.gt.forEach((g, j) => { const v = dist(q, g); if (v < bd) { bd = v; best = j; } }); return best; });
       const zFloor = Math.min(...d.gt.map((g) => g[2]));
       // inset corner: the ground-truth corner with the most samples starting within 20 cm
@@ -899,7 +902,7 @@ footer .wrap { border-top: 1px solid var(--rule); padding-top: 18px; display: gr
       const insetSamples = d.src.map((q, i) => i).filter((i) => dist(d.src[i], c0) < 0.32 || dist(d.ref[i], c0) < 0.32);
       const pmax = Math.max(...d.cols.map((c) => c[2]));
       const centre = [0, 1, 2].map((k) => d.gt.reduce((s, g) => s + g[k], 0) / d.gt.length);
-      return { ...d, N, order, decideAt, near, zFloor, c0, insetPts, insetSamples, pmax, centre,
+      return { ...d, N, order, decideAt, edgeAt, near, zFloor, c0, insetPts, insetSamples, pmax, centre,
         keptN: d.keep.reduce((a, b) => a + b, 0) };
     }
 
@@ -972,17 +975,19 @@ footer .wrap { border-top: 1px solid var(--rule); padding-top: 18px; display: gr
           ctx.strokeStyle = rgba(tok["--gold"], Math.min(1, a + 0.15)); ctx.lineWidth = 0.8; ctx.stroke();
         });
       }
-      // edges
-      if (inGraph > 0) {
-        ctx.lineCap = "round";
-        D.edges.forEach(([i, j]) => {
-          let c = D.cls[i]; if (c === 0 && D.cls[j] !== 0) c = D.cls[j];
-          const a = toScreen(D.ref[i]), b = toScreen(D.ref[j]);
-          const e = ease(inGraph);
-          ctx.strokeStyle = tok[CLASS_TOK[c]] || tok["--wall"]; ctx.lineWidth = opts.lw;
-          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); ctx.stroke();
-        });
-      }
+      // edges ride on the flow: each joins its two samples at their current positions x_t and fades in
+      // when its token is decided, so edges from the first pass are carried along by the second
+      ctx.lineCap = "round"; ctx.lineWidth = opts.lw;
+      D.edges.forEach(([i, j], e) => {
+        const a0 = ease((T - D.edgeAt[e]) / 0.3);
+        if (a0 <= 0.01) return;
+        let c = D.cls[i]; if (c === 0 && D.cls[j] !== 0) c = D.cls[j];
+        const a = toScreen(lerp3(D.src[i], D.ref[i], s)), b = toScreen(lerp3(D.src[j], D.ref[j], s));
+        ctx.globalAlpha = a0;
+        ctx.strokeStyle = mixHex(tok["--violet"], tok[CLASS_TOK[c]] || tok["--wall"], inGraph);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
       // samples
       const list = opts.only || D.src.map((_, i) => i);
       const dropped = [], kept = [];
